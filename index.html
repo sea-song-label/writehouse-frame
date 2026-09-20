@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f5">
+<meta name="robots" content="noindex, nofollow">
+<title>Write House</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Write House">
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#f7f7f5;
+    font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#3a3a38}
+  iframe{display:block;width:100%;height:100%;border:0}
+  .msg{max-width:30rem;margin:0 auto;padding:3rem 1.5rem;line-height:1.9;font-size:.95rem}
+  .msg h1{font-size:1.1rem;font-weight:600;margin:0 0 .8rem}
+  .msg code{background:#eceae6;padding:.15em .4em;border-radius:3px;font-size:.85em;word-break:break-all}
+  .msg form{display:flex;flex-direction:column;gap:.8rem;margin-top:1.4rem}
+  .msg input{font:inherit;padding:.8rem;min-height:48px;border:1px solid #cfccc6;border-radius:3px;background:#fff;color:#3a3a38}
+  .msg button{font:inherit;min-height:48px;border:1px solid #8a8780;border-radius:3px;background:#fff;color:#3a3a38;cursor:pointer;padding:.7rem}
+  .msg .hint{color:#8a8780;font-size:.82rem;margin-top:.4rem}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+  // Write House を枠に入れて表示するだけのページ。
+  // Google Apps Script のページを直接開くと上に青い帯が出るので、枠の中に入れて隠す。
+  //
+  // 合言葉はこのページには書かない。URL の # より後ろ（サーバーに送られない部分）から受け取り、
+  // 一度受け取ったらこの端末に覚えさせる。だからこのページを誰が開いても中身は見えない。
+  //
+  // 使い方（最初の一回だけ）: このページの URL の末尾に #k=<合言葉> を付けて開く。
+
+  var EXEC = "https://script.google.com/macros/s/AKfycbwXDXNwj34aZNX4nTSQO3KVbZbspIWoFwFj4sT7tVC8UJvIjDgZloVzurSiDQXGxDcZ/exec";
+  var STORE = "writehouse.k";
+  var root = document.getElementById("root");
+
+  function readHash(){
+    var h = (location.hash || "").replace(/^#/, "");
+    var m = /(?:^|&)k=([^&]+)/.exec(h);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  var k = readHash();
+  if (k){
+    try { localStorage.setItem(STORE, k); } catch(e){}
+    // 合言葉を URL から消す（履歴にも残さない）
+    try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  } else {
+    try { k = localStorage.getItem(STORE) || ""; } catch(e){ k = ""; }
+  }
+
+  if (!k){
+    root.innerHTML = '<div class="msg"><h1>Write House</h1>'
+      + '<p>この端末はまだ覚えていません。合言葉を一度だけ貼り付けてください。'
+      + '次からはそのまま開けます。</p>'
+      + '<form id="ask"><input id="kk" type="password" placeholder="合言葉" autocomplete="off" '
+      + 'autocapitalize="off" autocorrect="off" spellcheck="false">'
+      + '<button type="submit">開く</button></form>'
+      + '<p class="hint">合言葉はこの端末の中だけに残ります。どこにも送りません。</p></div>';
+    document.getElementById("ask").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var v = document.getElementById("kk").value.trim();
+      if (!v) return;
+      try { localStorage.setItem(STORE, v); } catch(e){}
+      location.reload();
+    });
+    return;
+  }
+
+  var f = document.createElement("iframe");
+  f.src = EXEC + "?k=" + encodeURIComponent(k);
+  f.setAttribute("title", "Write House");
+  f.setAttribute("allow", "clipboard-write");
+  root.appendChild(f);
+})();
+</script>
+</body>
+</html>
