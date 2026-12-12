@@ -72,11 +72,12 @@
     return;
   }
 
-  var f = document.createElement("iframe");
-  f.src = EXEC + "?k=" + encodeURIComponent(k);
-  f.setAttribute("title", "Write House");
-  f.setAttribute("allow", "clipboard-write");
-  root.appendChild(f);
+  // ❌2026-12-12 撤回：枠（iframe）の中に入れて青い帯を隠す。
+  //   枠の中だと Apps Script の一覧の読み込みが返ってこず、見出しだけで一覧が空白になった
+  //   （12/12 16:02 RさんがiPhoneで発見・Macのブラウザでも同じ。直接開くと出る）。
+  //   ブラウザが枠の中の Google への通信を制限しているためと見ている。
+  //   ホーム画面のアイコン・ブックマークはそのまま使えるよう、ここから Write House へ移る（青い帯は出る）。
+  location.replace(EXEC + "?k=" + encodeURIComponent(k));
 })();
 </script>
 </body>
